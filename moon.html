@@ -207,52 +207,78 @@
         </div>
     </footer>
 
+    <script src="js/suncalc.js"></script>
     <script>
         (function() {
+            // Anantapur, Andhra Pradesh
+            var LAT = 14.6819,
+                LON = 77.6006;
+
+            var phaseNames = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
+            var phaseIcons = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+            var phaseDescs = [
+                'The moon is not visible. Best time for stargazing.',
+                'A sliver of light appears on the right side.',
+                'Half of the moon is illuminated. Right side lit.',
+                'More than half is lit, growing toward full.',
+                'The entire face is illuminated. Brightest night.',
+                'Light begins to decrease from the right.',
+                'Half illuminated. Left side lit.',
+                'Only a sliver remains before new moon.'
+            ];
+
+            function atLocalNoon(base, dayOffset) {
+                return new Date(base.getFullYear(), base.getMonth(), base.getDate() + dayOffset, 12, 0, 0, 0);
+            }
+
+            function formatTime(date) {
+                if (!(date instanceof Date) || isNaN(date.getTime())) return '--:--';
+                return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+            }
+
+            function formatDate(date) {
+                var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
+            }
+
+            // SunCalc's phase value runs 0 -> 1 over one lunar cycle:
+            // 0 = new moon, 0.25 = first quarter, 0.5 = full moon, 0.75 = last quarter
             function getMoonPhase(date) {
-                var year = date.getFullYear();
-                var month = date.getMonth() + 1;
-                var day = date.getDate();
-
-                if (month < 3) {
-                    year--;
-                    month += 12;
-                }
-
-                month++;
-                var c = 365.25 * year;
-                var e = 30.6 * month;
-                var jd = c + e + day - 694039.09;
-                jd /= 29.5305882;
-                var b = parseInt(jd);
-                jd -= b;
-                b = Math.round(jd * 8);
-
-                if (b >= 8) b = 0;
-
-                var phases = [
-                    { name: 'New Moon', icon: '🌑', desc: 'The moon is not visible. Best time for stargazing.' },
-                    { name: 'Waxing Crescent', icon: '🌒', desc: 'A sliver of light appears on the right side.' },
-                    { name: 'First Quarter', icon: '🌓', desc: 'Half of the moon is illuminated. Right side lit.' },
-                    { name: 'Waxing Gibbous', icon: '🌔', desc: 'More than half is lit, growing toward full.' },
-                    { name: 'Full Moon', icon: '🌕', desc: 'The entire face is illuminated. Brightest night.' },
-                    { name: 'Waning Gibbous', icon: '🌖', desc: 'Light begins to decrease from the right.' },
-                    { name: 'Last Quarter', icon: '🌗', desc: 'Half illuminated. Left side lit.' },
-                    { name: 'Waning Crescent', icon: '🌘', desc: 'Only a sliver remains before new moon.' }
-                ];
-
-                return phases[b];
+                var phaseValue = SunCalc.getMoonIllumination(date).phase;
+                var phaseIndex = Math.round(phaseValue * 8) % 8;
+                return {
+                    name: phaseNames[phaseIndex],
+                    icon: phaseIcons[phaseIndex],
+                    desc: phaseDescs[phaseIndex]
+                };
             }
 
             function getMoonIllumination(date) {
-                var phase = getMoonPhase(date);
-                var phaseNames = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
-                var phaseIndex = phaseNames.indexOf(phase.name);
-                return Math.round((phaseIndex / 7) * 100);
+                return Math.round(SunCalc.getMoonIllumination(date).fraction * 100);
+            }
+
+            // Full moon is the instant the phase value crosses 0.5 (waxing -> waning).
+            // Sample at local noon, day by day, for up to 35 days from "from".
+            function getNextFullMoon(from) {
+                var prev = SunCalc.getMoonIllumination(atLocalNoon(from, -1)).phase;
+                for (var i = 0; i < 35; i++) {
+                    var day = atLocalNoon(from, i);
+                    var current = SunCalc.getMoonIllumination(day).phase;
+                    if (prev < 0.5 && current >= 0.5) return day;
+                    prev = current;
+                }
+                return null;
             }
 
             function updateMoon() {
                 var now = new Date();
+
+                if (typeof SunCalc === 'undefined') {
+                    document.getElementById('moonPhaseName').textContent = 'Moon data unavailable';
+                    document.getElementById('moonPhaseDesc').textContent = 'The moon calculation library could not be loaded.';
+                    return;
+                }
+
                 var phase = getMoonPhase(now);
                 var illumination = getMoonIllumination(now);
 
@@ -261,17 +287,14 @@
                 document.getElementById('moonIcon').textContent = phase.icon;
                 document.getElementById('moonIllumination').textContent = illumination + '%';
 
-                // Moonrise/moonset (approximate for Anantapur)
-                var moonriseHour = 6 + Math.floor(Math.random() * 12);
-                var moonsetHour = moonriseHour + 12;
-                document.getElementById('moonrise').textContent = moonriseHour.toString().padStart(2, '0') + ':' + Math.floor(Math.random() * 60).toString().padStart(2, '0');
-                document.getElementById('moonset').textContent = (moonsetHour % 24).toString().padStart(2, '0') + ':' + Math.floor(Math.random() * 60).toString().padStart(2, '0');
+                // Moonrise/moonset for Anantapur (local time)
+                var moonTimes = SunCalc.getMoonTimes(now, LAT, LON);
+                document.getElementById('moonrise').textContent = formatTime(moonTimes.rise);
+                document.getElementById('moonset').textContent = formatTime(moonTimes.set);
 
-                // Next full moon (approximate)
-                var daysToFull = Math.floor(Math.random() * 14) + 7;
-                var nextFull = new Date(now);
-                nextFull.setDate(now.getDate() + daysToFull);
-                document.getElementById('nextFullMoon').textContent = nextFull.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+                // Next full moon
+                var nextFull = getNextFullMoon(now);
+                document.getElementById('nextFullMoon').textContent = nextFull ? formatDate(nextFull) : '--';
 
                 // Calendar
                 var calendar = document.getElementById('moonCalendar');
@@ -300,5 +323,6 @@
             }
         })();
     </script>
+    <script src="js/main.js"></script>
 </body>
 </html>

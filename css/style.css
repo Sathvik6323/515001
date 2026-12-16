@@ -3654,3 +3654,643 @@ footer {
         flex-direction: column;
     }
 }
+
+/* ============================================================
+   CHAT WIDGET - "Ask 515001" floating assistant
+   Markup and behaviour live in js/chat-widget.js. Everything is
+   namespaced (.cw / .cw-*) so nothing here affects the rest of the
+   site, except the "corner handover" rules directly below.
+   ============================================================ */
+.cw {
+    --cw-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    --cw-right: calc(24px + env(safe-area-inset-right, 0px));
+    --cw-gap: 16px;
+    --cw-grad: linear-gradient(135deg, var(--primary), var(--secondary));
+    --cw-glow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    --cw-glow-hover: 0 8px 25px rgba(102, 126, 234, 0.5);
+    --cw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Corner handover: the chat bubble takes the bottom-right corner, so the
+   WhatsApp and Back-to-top buttons move one slot to the left, keeping the
+   10px gap they already had. Only "right" changes. */
+.whatsapp-share {
+    right: 90px;
+}
+
+.back-to-top {
+    right: 156px;
+}
+
+/* Floating action bubble */
+.cw-bubble {
+    position: fixed;
+    right: var(--cw-right);
+    bottom: var(--cw-bottom);
+    z-index: 1001;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: var(--cw-grad);
+    color: var(--white);
+    box-shadow: var(--cw-glow);
+    cursor: pointer;
+    transition: transform 0.3s var(--cw-ease), box-shadow 0.3s var(--cw-ease);
+    animation: cw-rise 0.5s var(--cw-ease) 0.3s backwards;
+}
+
+.cw-bubble:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--cw-glow-hover);
+}
+
+.cw-bubble:active {
+    transform: translateY(0) scale(0.95);
+}
+
+.cw-bubble:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--white), 0 0 0 5px var(--primary);
+}
+
+/* Chat icon cross-fades into an X while the panel is open */
+.cw-icon {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.2s ease, transform 0.25s var(--cw-ease);
+}
+
+.cw-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cw-icon--close {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+}
+
+.cw.is-open .cw-icon--chat {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+}
+
+.cw.is-open .cw-icon--close {
+    opacity: 1;
+    transform: none;
+}
+
+/* "New" dot on the bubble until the chat is opened for the first time */
+.cw-nudge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--white);
+}
+
+.cw-nudge::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    animation: cw-ping 2.2s ease-out infinite;
+}
+
+.cw-has-opened .cw-nudge {
+    display: none;
+}
+
+/* Panel */
+.cw-backdrop {
+    display: none;
+}
+
+.cw-panel {
+    position: fixed;
+    right: var(--cw-right);
+    bottom: calc(var(--cw-bottom) + 56px + var(--cw-gap));
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    height: min(560px, 70vh);
+    height: min(560px, 70dvh);
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.96);
+    transform-origin: 100% 100%;
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0s linear 0.2s;
+}
+
+.cw.is-open .cw-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.22s ease-out, transform 0.26s var(--cw-ease), visibility 0s;
+}
+
+/* Header */
+.cw-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px 10px 14px;
+    background: var(--cw-grad);
+    color: var(--white);
+}
+
+.cw-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 0% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+.cw-header > * {
+    position: relative;
+}
+
+.cw-avatar {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.cw-avatar svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.cw-heading {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.cw-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.cw-subtitle {
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.cw-close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.cw-close:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.cw-close svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.cw-close:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
+/* Messages */
+.cw-log {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--gray-50);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1.4px);
+    background-size: 24px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-300) transparent;
+}
+
+.cw-log::-webkit-scrollbar {
+    width: 8px;
+}
+
+.cw-log::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: 8px;
+}
+
+.cw-log::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cw-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    animation: cw-pop 0.24s var(--cw-ease) backwards;
+}
+
+.cw-row--user {
+    justify-content: flex-end;
+}
+
+.cw-msg {
+    max-width: 84%;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cw-row--bot .cw-msg {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    border-bottom-left-radius: 6px;
+    color: var(--gray-700);
+}
+
+.cw-row--user .cw-msg {
+    background: var(--cw-grad);
+    border-bottom-right-radius: 6px;
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.28);
+}
+
+.cw-row--error .cw-msg {
+    background: rgba(245, 87, 108, 0.08);
+    border-color: rgba(245, 87, 108, 0.35);
+    color: var(--gray-800);
+}
+
+.cw-row--error p {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.cw-row--error svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 3px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.cw-mini {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cw-grad);
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+}
+
+.cw-mini svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+}
+
+/* Typing indicator */
+.cw-msg--typing {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 16px;
+}
+
+.cw-dots {
+    display: inline-flex;
+    gap: 5px;
+}
+
+.cw-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gray-500);
+    animation: cw-bounce 1.2s ease-in-out infinite;
+}
+
+.cw-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.cw-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+/* Screen-reader-only text */
+.cw-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Input row */
+.cw-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+}
+
+.cw-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 16px;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 24px;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.cw-field:focus-within {
+    border-color: var(--primary);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.18);
+}
+
+.cw-input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    max-height: 96px;
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: 1rem; /* 16px keeps phones from zooming on focus */
+    line-height: 1.4;
+    color: var(--gray-800);
+    resize: none;
+    outline: none;
+}
+
+.cw-input::placeholder {
+    color: var(--gray-400);
+}
+
+.cw-send {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: var(--cw-grad);
+    color: var(--white);
+    box-shadow: 0 3px 10px rgba(102, 126, 234, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s var(--cw-ease), box-shadow 0.2s, background 0.2s;
+}
+
+.cw-send:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(102, 126, 234, 0.45);
+}
+
+.cw-send:active:not(:disabled) {
+    transform: scale(0.94);
+}
+
+.cw-send:disabled {
+    background: var(--gray-200);
+    color: var(--gray-400);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.cw-send svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cw-send:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Widget animation */
+@keyframes cw-rise {
+    from { opacity: 0; transform: translateY(16px) scale(0.8); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes cw-pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes cw-ping {
+    0% { transform: scale(0.8); opacity: 0.8; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes cw-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Tablets: follow the site's 16px corner margin */
+@media (max-width: 768px) {
+    .whatsapp-share {
+        right: 80px;
+    }
+
+    .back-to-top {
+        right: 136px;
+    }
+
+    .cw {
+        --cw-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        --cw-right: calc(16px + env(safe-area-inset-right, 0px));
+    }
+}
+
+/* Phones: the panel becomes a bottom sheet on a dimmed backdrop */
+@media (max-width: 480px) {
+    .cw {
+        --cw-gap: 12px;
+    }
+
+    .cw.is-open .cw-bubble {
+        visibility: hidden;
+    }
+
+    .cw-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1090;
+        background: rgba(15, 23, 42, 0.55);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease-out, visibility 0s linear 0.25s;
+    }
+
+    .cw.is-open .cw-backdrop {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.25s ease-out, visibility 0s;
+    }
+
+    .cw-panel {
+        left: calc(12px + env(safe-area-inset-left, 0px));
+        right: calc(12px + env(safe-area-inset-right, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        transform: translateY(28px);
+        transform-origin: 50% 100%;
+    }
+}
+
+/* Reduced motion: no dot animation, no transitions, everything appears instantly */
+@media (prefers-reduced-motion: reduce) {
+    .cw *,
+    .cw *::before,
+    .cw *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media print {
+    .cw {
+        display: none;
+    }
+}
+
+/* ============================================
+   TODAY STRIP - "Today in Anantapur" at-a-glance bar
+   Markup and behaviour live in js/today-strip.js.
+   ============================================ */
+.today-strip {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.85rem;
+}
+
+.today-strip-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px 22px;
+    flex-wrap: wrap;
+}
+
+.today-strip-label {
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    margin-right: 4px;
+}
+
+.today-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.today-item svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: #667eea;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+}
+
+.today-item a {
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+.today-item a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .today-strip-inner {
+        gap: 6px 14px;
+        padding: 8px 12px;
+    }
+}

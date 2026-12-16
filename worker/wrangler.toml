@@ -1,0 +1,7 @@
+name = "chat-515001"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+# Workers AI binding - free tier includes 10,000 Neurons/day.
+[ai]
+binding = "AI"

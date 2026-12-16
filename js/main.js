@@ -566,31 +566,6 @@ if (searchInput) {
 }
 
 // ============================================
-// POPUP BANNER - Auto show after 3s, dismiss after 8s
-// ============================================
-const popupBanner = document.getElementById('popupBanner');
-const popupClose = document.getElementById('popupClose');
-
-if (popupBanner && popupClose) {
-    // Show popup after 3 seconds
-    const showTimer = setTimeout(() => {
-        popupBanner.classList.add('visible');
-    }, 3000);
-
-    // Auto-dismiss after 8 seconds (3s delay + 8s visible = 11s total)
-    const hideTimer = setTimeout(() => {
-        popupBanner.classList.remove('visible');
-    }, 11000);
-
-    // Manual close
-    popupClose.addEventListener('click', () => {
-        popupBanner.classList.remove('visible');
-        clearTimeout(showTimer);
-        clearTimeout(hideTimer);
-    });
-}
-
-// ============================================
 // BIRD IMAGE FALLBACK - Show gradient with bird silhouette if image fails
 // ============================================
 document.querySelectorAll('.bird-img').forEach(img => {
@@ -606,3 +581,28 @@ document.querySelectorAll('.bird-img').forEach(img => {
         this.parentNode.insertBefore(fallback, this.nextSibling);
     });
 });
+
+// ============================================
+// PWA - manifest link + service worker registration
+// ============================================
+(function () {
+    if (!('serviceWorker' in navigator)) return;
+
+    if (!document.querySelector('link[rel="manifest"]')) {
+        var manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = 'manifest.webmanifest';
+        document.head.appendChild(manifestLink);
+    }
+
+    if (!document.querySelector('meta[name="theme-color"]')) {
+        var themeMeta = document.createElement('meta');
+        themeMeta.name = 'theme-color';
+        themeMeta.content = '#0f172a';
+        document.head.appendChild(themeMeta);
+    }
+
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+})();
