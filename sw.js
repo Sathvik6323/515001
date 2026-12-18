@@ -1,5 +1,5 @@
 // Service worker for 515001.com — offline + installability.
-const CACHE = '515001-v1';
+const CACHE = '515001-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

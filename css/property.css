@@ -1,0 +1,341 @@
+/* PROPERTY & RENTALS */
+
+.property-section {
+    padding: 3rem 0 4rem;
+}
+
+.property-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.property-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.property-chip {
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+    color: var(--gray-600);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.property-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.property-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+}
+
+.property-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 240px;
+}
+
+.property-filters select,
+.property-filters input {
+    padding: 0.55rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--gray-200);
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: var(--white);
+    color: var(--gray-700);
+}
+
+.property-filters input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.property-count {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    width: 100%;
+    margin: 0;
+}
+
+.property-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+}
+
+.property-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.property-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.property-card.is-featured {
+    border-color: var(--primary);
+}
+
+.property-media {
+    position: relative;
+    height: 150px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.property-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.property-photo.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.property-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.property-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: #fff;
+    letter-spacing: 0.02em;
+}
+
+.property-badge.featured { background: #f5576c; }
+.property-badge.verified { background: #16a34a; }
+.property-badge.sample { background: rgba(15, 23, 42, 0.75); }
+
+.property-deal {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+}
+
+.property-deal.rent { background: #0ea5e9; }
+.property-deal.sale { background: #7c3aed; }
+
+.property-body {
+    padding: 1.1rem 1.2rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+}
+
+.property-body h4 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--gray-800);
+}
+
+.property-locality {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--gray-500);
+    font-size: 0.88rem;
+}
+
+.property-price {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--dark);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.property-price-suffix {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-500);
+}
+
+.property-deposit,
+.property-avail {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    background: var(--gray-100);
+    border-radius: 6px;
+    padding: 2px 8px;
+}
+
+.property-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.property-chip-meta {
+    font-size: 0.78rem;
+    color: var(--gray-600);
+    background: var(--gray-100);
+    border-radius: 6px;
+    padding: 2px 8px;
+}
+
+.property-desc {
+    margin: 0;
+    color: var(--gray-500);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.property-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.property-amenities span {
+    font-size: 0.75rem;
+    color: var(--primary-dark);
+    background: rgba(102, 126, 234, 0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.property-footer {
+    margin-top: auto;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.property-listedby {
+    font-size: 0.78rem;
+    color: var(--gray-400);
+    text-transform: capitalize;
+}
+
+.property-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.5rem 0.95rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.property-contact.wa {
+    background: #25D366;
+    color: #fff;
+}
+
+.property-contact.wa:hover {
+    background: #20bd5a;
+}
+
+.property-contact.call {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.property-contact-note {
+    font-size: 0.8rem;
+    color: var(--gray-400);
+    font-style: italic;
+}
+
+.property-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--gray-500);
+    background: var(--white);
+    border: 1px dashed var(--gray-300);
+    border-radius: var(--radius);
+}
+
+.property-empty-sub {
+    font-size: 0.9rem;
+    color: var(--gray-400);
+}
+
+.property-loading {
+    color: var(--gray-400);
+}
+
+.property-disclaimer {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-sm);
+    padding: 1.1rem 1.3rem;
+    margin-top: 2rem;
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+.property-disclaimer p {
+    margin: 0 0 0.5rem;
+}
+
+.property-reviewed {
+    font-size: 0.82rem;
+    color: var(--gray-400);
+    margin: 0 !important;
+}
+
+.property-reviewed a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .property-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .property-media {
+        height: 130px;
+    }
+}

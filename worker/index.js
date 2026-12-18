@@ -1,7 +1,7 @@
 // 515001 AI chat - Cloudflare Worker proxy
 // Holds the Workers AI binding so no API key ever reaches the browser.
 
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
 const ALLOWED_ORIGINS = [
   'https://515001.com',

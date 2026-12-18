@@ -21,7 +21,7 @@
      *   -> 200               { reply: string }
      *   any other status, network failure or timeout is shown as an error bubble
      * ------------------------------------------------------------------ */
-    const CHAT_ENDPOINT = ''; // filled in after the Worker is deployed
+    const CHAT_ENDPOINT = 'https://chat-515001.wallet-aware.workers.dev'; // filled in after the Worker is deployed
     const HISTORY_LIMIT = 6;       // prior turns sent with each request
     const REQUEST_TIMEOUT = 20000; // ms to wait for a reply before giving up
     const PREVIEW_DELAY = 600;     // ms of "typing" shown in preview mode
